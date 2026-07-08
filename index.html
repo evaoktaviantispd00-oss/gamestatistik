@@ -1,0 +1,401 @@
+import React, { useState } from 'react';
+import { Star, Award, ChevronRight, Play, CheckCircle, AlertCircle, Trophy, Crown } from 'lucide-react';
+
+export default function App() {
+  const [gameState, setGameState] = useState('intro'); // intro, level1, level2, level3, end
+  const [xp, setXp] = useState(0);
+  const [badges, setBadges] = useState([]);
+
+  const handleLevelComplete = (level, badgeName, badgeEmoji, xpGained) => {
+    setXp(xp + xpGained);
+    setBadges([...badges, { name: badgeName, emoji: badgeEmoji }]);
+    if (level === 1) setGameState('level2');
+    if (level === 2) setGameState('level3');
+    if (level === 3) setGameState('end');
+  };
+
+  const restartGame = () => {
+    setGameState('intro');
+    setXp(0);
+    setBadges([]);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 p-4 md:p-8 flex flex-col items-center">
+      
+      {/* Header / HUD (Heads Up Display) */}
+      <div className="w-full max-w-3xl bg-white rounded-2xl shadow-sm p-4 mb-6 flex justify-between items-center border-b-4 border-yellow-400">
+        <div className="flex items-center space-x-2">
+          <Trophy className="text-yellow-500" size={28} />
+          <h1 className="font-bold text-xl text-slate-700 hidden sm:block">Statistik Quest</h1>
+        </div>
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-1 bg-yellow-100 px-3 py-1 rounded-full">
+            <Star className="text-yellow-500" size={18} fill="currentColor" />
+            <span className="font-bold text-yellow-700">{xp} XP</span>
+          </div>
+          <div className="flex space-x-1">
+            {badges.map((badge, idx) => (
+              <span key={idx} title={badge.name} className="text-2xl cursor-help animate-bounce">{badge.emoji}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Game Area */}
+      <div className="w-full max-w-3xl bg-white rounded-3xl shadow-xl overflow-hidden transition-all">
+        {gameState === 'intro' && <IntroScreen onStart={() => setGameState('level1')} />}
+        {gameState === 'level1' && <Level1 onComplete={(xp, name, emoji) => handleLevelComplete(1, name, emoji, xp)} />}
+        {gameState === 'level2' && <Level2 onComplete={(xp, name, emoji) => handleLevelComplete(2, name, emoji, xp)} />}
+        {gameState === 'level3' && <Level3 onComplete={(xp, name, emoji) => handleLevelComplete(3, name, emoji, xp)} />}
+        {gameState === 'end' && <EndScreen xp={xp} badges={badges} onRestart={restartGame} />}
+      </div>
+    </div>
+  );
+}
+
+// --- Komponen Layar ---
+
+function IntroScreen({ onStart }) {
+  return (
+    <div className="p-8 md:p-12 text-center bg-gradient-to-b from-blue-50 to-purple-50">
+      <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 mb-6">
+        🌈 Petualangan Pulau Pelangi 🌈
+      </h1>
+      <p className="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed">
+        Halo, Petualang Muda! Hari ini kita akan bermain <strong>Statistik Quest</strong>. 
+        Untuk membuka peti karun di ujung Pulau Pelangi, kamu harus menaklukkan 3 Level tantangan data.
+      </p>
+      <div className="bg-white rounded-xl p-4 shadow-sm inline-block mb-8 text-left">
+        <ul className="space-y-2 text-slate-700 font-medium">
+          <li>🟢 Level 1: Hutan Hijau</li>
+          <li>🔵 Level 2: Pantai Biru</li>
+          <li>👑 Boss Level: Istana Emas</li>
+        </ul>
+      </div>
+      <br/>
+      <button 
+        onClick={onStart}
+        className="group relative inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-indigo-600 rounded-full hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-600 hover:scale-105"
+      >
+        <Play className="mr-2" fill="currentColor" />
+        Mulai Petualangan!
+      </button>
+    </div>
+  );
+}
+
+function Level1({ onComplete }) {
+  const [q1, setQ1] = useState('');
+  const [q2, setQ2] = useState('');
+  const [q3, setQ3] = useState('');
+  const [error, setError] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const checkAnswers = () => {
+    if (q1 === 'Hijau' && q2 === '11' && q3 === '5') {
+      setError(false);
+      setSuccess(true);
+      setTimeout(() => onComplete(100, 'Lencana Daun Hijau', '🍃'), 1500);
+    } else {
+      setError(true);
+    }
+  };
+
+  return (
+    <div className="p-6 md:p-10 bg-green-50">
+      <div className="flex items-center space-x-3 mb-6 border-b-2 border-green-200 pb-4">
+        <span className="text-4xl">🌲</span>
+        <h2 className="text-3xl font-bold text-green-800">Level 1: Hutan Hijau</h2>
+      </div>
+      
+      <p className="text-lg text-green-900 mb-4">
+        Kamu menemukan sekantong permen ajaib! Berikut adalah warna permen yang kamu temukan (Tally):
+      </p>
+
+      <div className="bg-white rounded-xl p-6 shadow-sm mb-8 border-2 border-green-100 text-xl font-mono">
+        <div className="flex items-center mb-2"><span className="text-red-500 mr-3">🔴 Merah:</span> |||| || <span className="ml-2 text-slate-400 text-sm">(7)</span></div>
+        <div className="flex items-center mb-2"><span className="text-yellow-500 mr-3">🟡 Kuning:</span> |||| <span className="ml-2 text-slate-400 text-sm">(4)</span></div>
+        <div className="flex items-center mb-2"><span className="text-green-500 mr-3">🟢 Hijau:</span> |||| |||| <span className="ml-2 text-slate-400 text-sm">(9)</span></div>
+        <div className="flex items-center"><span className="text-blue-500 mr-3">🔵 Biru:</span> |||| | <span className="ml-2 text-slate-400 text-sm">(6)</span></div>
+      </div>
+
+      <div className="space-y-6 bg-white p-6 rounded-2xl shadow-sm">
+        <h3 className="font-bold text-xl text-slate-700 mb-4">Misi Level 1:</h3>
+        
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">1. Permen warna apakah yang paling banyak kamu temukan?</label>
+          <select value={q1} onChange={(e) => setQ1(e.target.value)} className="w-full p-3 border-2 border-green-200 rounded-lg focus:outline-none focus:border-green-500">
+            <option value="">-- Pilih Warna --</option>
+            <option value="Merah">Merah</option>
+            <option value="Kuning">Kuning</option>
+            <option value="Hijau">Hijau</option>
+            <option value="Biru">Biru</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">2. Berapa jumlah total permen Merah dan Kuning jika digabungkan?</label>
+          <input type="number" value={q2} onChange={(e) => setQ2(e.target.value)} placeholder="Ketik angka..." className="w-full p-3 border-2 border-green-200 rounded-lg focus:outline-none focus:border-green-500" />
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">3. Berapa selisih antara permen Hijau dan Kuning?</label>
+          <input type="number" value={q3} onChange={(e) => setQ3(e.target.value)} placeholder="Ketik angka..." className="w-full p-3 border-2 border-green-200 rounded-lg focus:outline-none focus:border-green-500" />
+        </div>
+
+        {error && (
+          <div className="flex items-center text-red-600 bg-red-50 p-3 rounded-lg">
+            <AlertCircle className="mr-2" /> Ups! Ada jawaban yang belum tepat. Coba hitung lagi ya!
+          </div>
+        )}
+        
+        {success && (
+          <div className="flex items-center text-green-600 bg-green-100 p-3 rounded-lg font-bold">
+            <CheckCircle className="mr-2" /> Luar biasa! Kamu mendapatkan Lencana Daun Hijau 🍃!
+          </div>
+        )}
+
+        <button 
+          onClick={checkAnswers}
+          disabled={success}
+          className={`w-full py-4 rounded-xl font-bold text-lg text-white transition-all ${success ? 'bg-green-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-500 active:scale-95'}`}
+        >
+          Kunci Jawaban!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Level2({ onComplete }) {
+  const [q1, setQ1] = useState('');
+  const [q2, setQ2] = useState('');
+  const [q3, setQ3] = useState('');
+  const [error, setError] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const checkAnswers = () => {
+    if (q1 === 'Kuning' && q2 === '5' && q3 === 'Biru, Ungu, Merah, Kuning') {
+      setError(false);
+      setSuccess(true);
+      setTimeout(() => onComplete(100, 'Lencana Ombak Biru', '🌊'), 1500);
+    } else {
+      setError(true);
+    }
+  };
+
+  return (
+    <div className="p-6 md:p-10 bg-blue-50">
+      <div className="flex items-center space-x-3 mb-6 border-b-2 border-blue-200 pb-4">
+        <span className="text-4xl">🌊</span>
+        <h2 className="text-3xl font-bold text-blue-800">Level 2: Pantai Biru</h2>
+      </div>
+      
+      <p className="text-lg text-blue-900 mb-4">
+        Penjaga pantai memberitahu jumlah kapal warna-warni yang berlabuh melalui tabel ini:
+      </p>
+
+      <div className="bg-white rounded-xl shadow-sm mb-8 overflow-hidden border-2 border-blue-100">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-blue-100 text-blue-900">
+              <th className="p-4 border-b border-blue-200">Warna Kapal</th>
+              <th className="p-4 border-b border-blue-200">Jumlah Kapal (Unit)</th>
+            </tr>
+          </thead>
+          <tbody className="text-lg">
+            <tr>
+              <td className="p-4 border-b border-slate-100">Kapal Merah 🔴</td>
+              <td className="p-4 border-b border-slate-100 font-bold">15</td>
+            </tr>
+            <tr>
+              <td className="p-4 border-b border-slate-100 bg-blue-50">Kapal Biru 🔵</td>
+              <td className="p-4 border-b border-slate-100 bg-blue-50 font-bold">25</td>
+            </tr>
+            <tr>
+              <td className="p-4 border-b border-slate-100">Kapal Kuning 🟡</td>
+              <td className="p-4 border-b border-slate-100 font-bold">10</td>
+            </tr>
+            <tr>
+              <td className="p-4">Kapal Ungu 🟣</td>
+              <td className="p-4 font-bold">20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div className="space-y-6 bg-white p-6 rounded-2xl shadow-sm">
+        <h3 className="font-bold text-xl text-slate-700 mb-4">Misi Level 2:</h3>
+        
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">1. Kapal warna apa yang jumlahnya paling sedikit (nilai terendah)?</label>
+          <select value={q1} onChange={(e) => setQ1(e.target.value)} className="w-full p-3 border-2 border-blue-200 rounded-lg focus:outline-none focus:border-blue-500">
+            <option value="">-- Pilih Warna --</option>
+            <option value="Merah">Merah</option>
+            <option value="Biru">Biru</option>
+            <option value="Kuning">Kuning</option>
+            <option value="Ungu">Ungu</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">2. Jika setiap 5 kapal digambarkan dengan 1 ikon (🔺), berapa banyak ikon yang dibutuhkan untuk Kapal Biru?</label>
+          <input type="number" value={q2} onChange={(e) => setQ2(e.target.value)} placeholder="Ketik angka..." className="w-full p-3 border-2 border-blue-200 rounded-lg focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">3. Urutkan warna kapal dari jumlah yang <strong>paling banyak</strong> ke <strong>paling sedikit</strong>!</label>
+          <select value={q3} onChange={(e) => setQ3(e.target.value)} className="w-full p-3 border-2 border-blue-200 rounded-lg focus:outline-none focus:border-blue-500">
+            <option value="">-- Pilih Urutan --</option>
+            <option value="Merah, Biru, Kuning, Ungu">Merah, Biru, Kuning, Ungu</option>
+            <option value="Biru, Ungu, Merah, Kuning">Biru, Ungu, Merah, Kuning</option>
+            <option value="Kuning, Merah, Ungu, Biru">Kuning, Merah, Ungu, Biru</option>
+            <option value="Biru, Merah, Ungu, Kuning">Biru, Merah, Ungu, Kuning</option>
+          </select>
+        </div>
+
+        {error && (
+          <div className="flex items-center text-red-600 bg-red-50 p-3 rounded-lg">
+            <AlertCircle className="mr-2" /> Hmm, gelombangnya agak besar. Coba periksa lagi jawabanmu!
+          </div>
+        )}
+        
+        {success && (
+          <div className="flex items-center text-blue-600 bg-blue-100 p-3 rounded-lg font-bold">
+            <CheckCircle className="mr-2" /> Hebat! Kamu mendapatkan Lencana Ombak Biru 🌊!
+          </div>
+        )}
+
+        <button 
+          onClick={checkAnswers}
+          disabled={success}
+          className={`w-full py-4 rounded-xl font-bold text-lg text-white transition-all ${success ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 active:scale-95'}`}
+        >
+          Kunci Jawaban!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Level3({ onComplete }) {
+  const [q1, setQ1] = useState('');
+  const [q2, setQ2] = useState('');
+  const [q3, setQ3] = useState('');
+  const [error, setError] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const checkAnswers = () => {
+    if (q1 === 'Selasa' && q2 === '100' && q3 === '25') {
+      setError(false);
+      setSuccess(true);
+      setTimeout(() => onComplete(300, 'Mahkota Pelangi', '👑'), 1500); // 300 XP for boss
+    } else {
+      setError(true);
+    }
+  };
+
+  return (
+    <div className="p-6 md:p-10 bg-yellow-50">
+      <div className="flex items-center space-x-3 mb-6 border-b-2 border-yellow-300 pb-4">
+        <Crown className="text-yellow-600" size={40} />
+        <h2 className="text-3xl font-bold text-yellow-800">Boss Level: Istana Emas</h2>
+      </div>
+      
+      <p className="text-lg text-yellow-900 mb-4">
+        Raja Pelangi membagikan balon kepada anak-anak kelas 5 SD. Ini data balon yang dibagikan:
+      </p>
+
+      <div className="bg-white rounded-xl p-6 shadow-md mb-8 border-2 border-yellow-400">
+        <ul className="space-y-3 text-lg font-medium text-slate-700">
+          <li className="flex items-center"><span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center mr-3">🎈</span> Hari Senin: <strong className="ml-2 text-xl text-slate-900">20 Balon</strong></li>
+          <li className="flex items-center"><span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">🎈</span> Hari Selasa: <strong className="ml-2 text-xl text-slate-900">35 Balon</strong></li>
+          <li className="flex items-center"><span className="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center mr-3">🎈</span> Hari Rabu: <strong className="ml-2 text-xl text-slate-900">15 Balon</strong></li>
+          <li className="flex items-center"><span className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center mr-3">🎈</span> Hari Kamis: <strong className="ml-2 text-xl text-slate-900">30 Balon</strong></li>
+        </ul>
+      </div>
+
+      <div className="space-y-6 bg-white p-6 rounded-2xl shadow-sm border border-yellow-200">
+        <h3 className="font-bold text-xl text-slate-700 mb-4 text-center border-b pb-2">⚔️ Misi Boss Level ⚔️</h3>
+        
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">1. Pada hari apa Raja Pelangi membagikan balon paling banyak (nilai tertinggi)?</label>
+          <select value={q1} onChange={(e) => setQ1(e.target.value)} className="w-full p-3 border-2 border-yellow-300 rounded-lg focus:outline-none focus:border-yellow-500">
+            <option value="">-- Pilih Hari --</option>
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">2. Berapa total seluruh balon yang dibagikan dari hari Senin sampai Kamis?</label>
+          <input type="number" value={q2} onChange={(e) => setQ2(e.target.value)} placeholder="Ketik angka..." className="w-full p-3 border-2 border-yellow-300 rounded-lg focus:outline-none focus:border-yellow-500" />
+        </div>
+
+        <div>
+          <label className="block text-slate-700 font-medium mb-2">3. Jika pada hari Jumat Raja membagikan <strong>10 balon lebih banyak</strong> daripada hari Rabu, berapa jumlah balon di hari Jumat?</label>
+          <input type="number" value={q3} onChange={(e) => setQ3(e.target.value)} placeholder="Ketik angka..." className="w-full p-3 border-2 border-yellow-300 rounded-lg focus:outline-none focus:border-yellow-500" />
+        </div>
+
+        {error && (
+          <div className="flex items-center text-red-600 bg-red-50 p-3 rounded-lg">
+            <AlertCircle className="mr-2" /> Raja Pelangi menggelengkan kepala. Coba teliti lagi perhitungannya!
+          </div>
+        )}
+        
+        {success && (
+          <div className="flex items-center text-yellow-700 bg-yellow-100 p-3 rounded-lg font-bold">
+            <CheckCircle className="mr-2" /> Sempurna! Kamu menaklukkan Boss dan mendapatkan Mahkota Pelangi 👑!
+          </div>
+        )}
+
+        <button 
+          onClick={checkAnswers}
+          disabled={success}
+          className={`w-full py-4 rounded-xl font-bold text-lg text-white transition-all ${success ? 'bg-yellow-400 cursor-not-allowed' : 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:scale-[1.02] active:scale-95 shadow-md hover:shadow-lg'}`}
+        >
+          Serahkan Jawaban ke Raja!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EndScreen({ xp, badges, onRestart }) {
+  return (
+    <div className="p-8 md:p-12 text-center bg-gradient-to-t from-pink-50 to-indigo-50">
+      <div className="flex justify-center mb-6">
+        <Crown className="text-yellow-500 w-24 h-24 drop-shadow-lg animate-bounce" />
+      </div>
+      <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-red-500 mb-4">
+        SELAMAT!
+      </h1>
+      <p className="text-xl text-slate-700 mb-8 font-medium">
+        Kamu telah menyelesaikan Statistik Quest dan menjadi <strong>Master Statistik!</strong>
+      </p>
+
+      <div className="bg-white rounded-2xl p-6 shadow-md inline-block mb-8 min-w-[250px]">
+        <h3 className="text-slate-500 uppercase tracking-wider text-sm font-bold mb-2">Total Pencapaian</h3>
+        <div className="text-4xl font-black text-yellow-500 mb-4">{xp} XP ⭐</div>
+        
+        <h3 className="text-slate-500 uppercase tracking-wider text-sm font-bold mb-2 mt-4">Koleksi Lencana</h3>
+        <div className="flex justify-center space-x-4 text-4xl">
+          {badges.map((b, i) => (
+            <span key={i} title={b.name} className="drop-shadow-md">{b.emoji}</span>
+          ))}
+        </div>
+      </div>
+      
+      <br />
+      <button 
+        onClick={onRestart}
+        className="px-8 py-3 font-bold text-indigo-600 border-2 border-indigo-600 rounded-full hover:bg-indigo-50 transition-colors"
+      >
+        Main Lagi
+      </button>
+    </div>
+  );
+}
